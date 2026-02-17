@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DM Security - Job Offer Letter Generator</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@300;400;700&family=Playfair+Display:wght@400;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;600&family=Cinzel:wght@400;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --secondary: #ffc107;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            background-color: #e0e5ec;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 380px;
+            background: #fff;
+            padding: 25px;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
+            overflow-y: auto;
+            position: fixed;
+            height: 100%;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            margin: 0 0 20px 0;
+            color: var(--primary);
+            font-size: 20px;
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 10px;
+        }
+
+        .form-section {
+            flex-grow: 1;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .template-section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .template-btn {
+            padding: 8px;
+            border: 1px solid #eee;
+            background: #f8f9fa;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .template-btn:hover {
+            background-color: #e2e6ea;
+        }
+
+        .template-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11);
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary) 0%, #283593 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.1s;
+        }
+
+        .action-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Preview Area */
+        .preview-area {
+            margin-left: 380px;
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            background: #525659;
+            /* Acrobat reader grey */
+            display: flex;
+            justify-content: center;
+        }
+
+        #document-content {
+            transform-origin: top center;
+        }
+
+        .page {
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            /* A4 Height */
+            padding: 20mm;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            position: relative;
+            box-sizing: border-box;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Page 1 Specifics: More spacing */
+        #page1 .content-body {
+            font-size: 15px;
+            line-height: 1.8;
+            margin-top: 20px;
+        }
+
+        /* Page 2 Specifics: Tighter to fit text */
+        #page2 {
+            padding-top: 15mm;
+            padding-bottom: 15mm;
+        }
+
+        #page2 .logo-container-wrapper {
+            display: none;
+            /* Hide Logo on Page 2 */
+        }
+
+        #page2 .header-text {
+            margin-bottom: 15px;
+        }
+
+        #page2 .term-section {
+            margin-bottom: 10px;
+        }
+
+        #page2 .terms li {
+            margin-bottom: 3px;
+        }
+
+        #page2 .content-body {
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        /* Common Elements */
+        .logo-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo-img {
+            max-height: 100px;
+            max-width: 180px;
+            object-fit: contain;
+        }
+
+        .header-text {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .company-title {
+            font-size: 22px;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            color: #000;
+        }
+
+        .company-address {
+            font-size: 12px;
+            color: #555;
+        }
+
+        .doc-title {
+            font-size: 18px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: underline;
+            margin: 20px 0;
+            text-transform: uppercase;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .col {
+            flex: 1;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .content-body {
+            text-align: justify;
+            color: #333;
+            margin-bottom: auto;
+        }
+
+        .content-body p {
+            margin-bottom: 15px;
+        }
+
+        .signature-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            page-break-inside: avoid;
+        }
+
+        .sign-box {
+            width: 45%;
+            text-align: center;
+        }
+
+        .sign-line {
+            border-top: 1px solid #000;
+            padding-top: 10px;
+            margin-top: 40px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            color: #777;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            margin-top: 20px;
+        }
+
+        ul.terms {
+            padding-left: 20px;
+            margin: 0;
+        }
+
+        .term-title {
+            font-weight: 700;
+            margin-bottom: 3px;
+            font-size: 13px;
+            color: #000;
+        }
+
+        /* --- PROFESSIONAL THEMES (1-5) --- */
+
+        /* 1. Classic Pro */
+        .theme-classic .page {
+            font-family: 'Times New Roman', serif;
+            border: 1px solid #ddd;
+        }
+
+        .theme-classic .company-title {
+            font-family: 'Times New Roman', serif;
+        }
+
+        .theme-classic .doc-title {
+            text-decoration: none;
+            border-bottom: 2px solid #000;
+            display: inline-block;
+            padding-bottom: 3px;
+        }
+
+        /* 2. Modern Blue */
+        .theme-modern .page {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .theme-modern .header-text {
+            border-bottom: 4px solid #1a237e;
+            padding-bottom: 15px;
+        }
+
+        .theme-modern .company-title {
+            color: #1a237e;
+        }
+
+        .theme-modern .doc-title {
+            background: #1a237e;
+            color: white;
+            padding: 6px 15px;
+            display: inline-block;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+
+        /* 3. Corporate Red */
+        .theme-corp-red .page {
+            font-family: 'Roboto', sans-serif;
+            border-top: 8px solid #d32f2f;
+        }
+
+        .theme-corp-red .company-title {
+            color: #d32f2f;
+        }
+
+        .theme-corp-red .doc-title {
+            color: #d32f2f;
+            border: 1px solid #d32f2f;
+            padding: 5px 15px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        /* 4. Minimalist */
+        .theme-minimal .page {
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        .theme-minimal .company-title {
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 20px;
+        }
+
+        .theme-minimal .doc-title {
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-decoration: none;
+            font-size: 16px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 10px;
+            display: block;
+        }
+
+        /* 5. Tech Grid */
+        .theme-tech .page {
+            font-family: 'Roboto', sans-serif;
+            background-color: #fdfdfd;
+        }
+
+        .theme-tech .header-text {
+            text-align: left;
+            border-left: 5px solid #283593;
+            padding-left: 15px;
+        }
+
+        .theme-tech .logo-container {
+            text-align: right;
+            position: absolute;
+            top: 20mm;
+            right: 20mm;
+        }
+
+        .theme-tech .logo-img {
+            max-height: 80px;
+        }
+
+        .theme-tech .company-title {
+            color: #283593;
+        }
+
+        .theme-tech .doc-title {
+            background: #eee;
+            padding: 8px;
+            text-align: center;
+            letter-spacing: 1px;
+            text-decoration: none;
+        }
+
+
+        /* --- CERTIFICATE THEMES (6-10) --- */
+        /* Common for Certificates: Centered alignment preference, borders */
+
+        /* 6. Certificate Traditional */
+        .theme-cert-traditional .page {
+            font-family: 'Merriweather', serif;
+            border: 5px double #333;
+            padding: 25mm;
+            background: #fffcf0;
+        }
+
+        .theme-cert-traditional .company-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+        }
+
+        .theme-cert-traditional .doc-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 24px;
+            text-decoration: none;
+        }
+
+        /* 7. Certificate Gold */
+        .theme-cert-gold .page {
+            font-family: 'Playfair Display', serif;
+            border: 10px solid #fff;
+            outline: 5px solid #d4af37;
+            background: #fffcf5;
+            box-shadow: inset 0 0 0 15px #fffcf5, inset 0 0 0 16px #d4af37;
+        }
+
+        .theme-cert-gold .company-title {
+            color: #d4af37;
+            font-size: 28px;
+        }
+
+        .theme-cert-gold .doc-title {
+            color: #d4af37;
+            border-bottom: 1px solid #d4af37;
+            padding-bottom: 5px;
+        }
+
+        /* 8. Certificate Bordered */
+        .theme-cert-border .page {
+            font-family: 'Cinzel', serif;
+            border: 2px solid #1a237e;
+        }
+
+        .theme-cert-border .page::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 1px solid #1a237e;
+            pointer-events: none;
+        }
+
+        .theme-cert-border .content-body {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 400;
+        }
+
+        .theme-cert-border .company-title {
+            color: #1a237e;
+        }
+
+        /* 9. Certificate Elegant */
+        .theme-cert-elegant .page {
+            font-family: 'Merriweather', serif;
+            background-image: radial-gradient(circle, #ddd 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 1px solid #999;
+        }
+
+        .theme-cert-elegant .page::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 3px double #555;
+            pointer-events: none;
+        }
+
+        .theme-cert-elegant .company-title {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 2px;
+        }
+
+        /* 10. Certificate Seal */
+        .theme-cert-seal .page {
+            font-family: 'Inter', sans-serif;
+            border: 10px solid #455a64;
+        }
+
+        .theme-cert-seal .company-title {
+            color: #455a64;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .theme-cert-seal .header-text {
+            border-bottom: 2px solid #455a64;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .theme-cert-seal .doc-title {
+            border: 2px solid #455a64;
+            display: inline-block;
+            padding: 5px 20px;
+            color: #455a64;
+            border-radius: 50px;
+        }
+
+        /* Print Override */
+        @media print {
+            body {
+                background: white;
+                height: auto;
+                display: block;
+                overflow: visible;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .preview-area {
+                margin: 0;
+                padding: 0;
+                background: white;
+                display: block;
+            }
+
+            .page {
+                box-shadow: none;
+                margin: 0;
+                page-break-after: always;
+                width: 100%;
+                height: auto;
+                overflow: hidden !important;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .page:last-child {
+                page-break-after: auto;
+            }
+
+            /* Logic to hide logo on page 2 even in print */
+            #page2 .logo-container-wrapper {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>DM Letter Generator</h2>
+
+        <div class="form-section">
+            <div class="form-group"
+                style="background: #e8eaf6; padding: 10px; border-radius: 6px; border: 1px dashed #1a237e; margin-bottom: 20px;">
+                <label
+                    style="color: #1a237e; cursor: pointer; display: flex; align-items: center; justify-content: space-between;">
+                    <span>Upload Company Logo</span>
+                    <span style="font-size: 18px;">📂</span>
+                </label>
+                <input type="file" id="logoInput" accept="image/*"
+                    style="margin-top: 5px; font-size: 12px; border: none; padding: 0;">
+                <small style="display: block; margin-top: 5px; color: #666; font-size: 11px;">
+                    Select your logo file to display it instantly. <br>
+                    (It will default to 'logo.png' if no file is selected)
+                </small>
+            </div>
+
+            <div class="template-section-title">Professional Themes</div>
+            <div class="template-grid">
+                <div class="template-btn active" onclick="setTemplate('theme-classic', this)">1. Classic Pro</div>
+                <div class="template-btn" onclick="setTemplate('theme-modern', this)">2. Modern Blue</div>
+                <div class="template-btn" onclick="setTemplate('theme-corp-red', this)">3. Corporate</div>
+                <div class="template-btn" onclick="setTemplate('theme-minimal', this)">4. Minimalist</div>
+                <div class="template-btn" onclick="setTemplate('theme-tech', this)">5. Tech Grid</div>
+            </div>
+
+            <div class="template-section-title">Certificate Styles</div>
+            <div class="template-grid">
+                <div class="template-btn" onclick="setTemplate('theme-cert-traditional', this)">6. Traditional</div>
+                <div class="template-btn" onclick="setTemplate('theme-cert-gold', this)">7. Premium Gold</div>
+                <div class="template-btn" onclick="setTemplate('theme-cert-border', this)">8. Bordered</div>
+                <div class="template-btn" onclick="setTemplate('theme-cert-elegant', this)">9. Elegant</div>
+                <div class="template-btn" onclick="setTemplate('theme-cert-seal', this)">10. Seal Structure</div>
+            </div>
+
+            <div class="form-group">
+                <label>Date</label>
+                <input type="text" id="inDate" value="February 1, 2026" oninput="updateContent()">
+            </div>
+            <div class="form-group">
+                <label>Candidate Name</label>
+                <input type="text" id="inName" value="M. Abilan" oninput="updateContent()">
+            </div>
+            <div class="form-group">
+                <label>Address</label>
+                <textarea id="inAddress" rows="3" oninput="updateContent()">Kadupatti, vikkiramangalam,
+Madurai-625207.</textarea>
+            </div>
+            <div class="form-group">
+                <label>Position / Role</label>
+                <input type="text" id="inPosition" value="Manager" oninput="updateContent()">
+            </div>
+            <div class="form-group">
+                <label>Salary (Monthly)</label>
+                <input type="text" id="inSalary" value="₹15,000" oninput="updateContent()">
+            </div>
+            <div class="form-group">
+                <label>Date of Joining</label>
+                <input type="text" id="inJoinDate" value="01/02/2026" oninput="updateContent()">
+            </div>
+        </div>
+
+        <button class="action-btn" onclick="downloadPDF()">Download PDF</button>
+    </div>
+
+    <div class="preview-area">
+        <div id="document-content" class="theme-classic">
+
+            <!-- PAGE 1: OFFER LETTER -->
+            <div class="page" id="page1">
+                <div class="logo-container-wrapper">
+                    <div class="logo-container">
+                        <img id="previewLogo" src="logo.png"
+                            onerror="this.src='https://via.placeholder.com/150x80?text=LOGO'" class="logo-img"
+                            alt="Logo">
+                    </div>
+                </div>
+
+                <div class="header-text">
+                    <div class="company-title">DM Security and Man Power Services</div>
+                    <div class="company-address">Near Canara Bank, Checkanurani, Madurai – 625519</div>
+                </div>
+
+                <div class="doc-title">JOB OFFER LETTER</div>
+
+                <div class="row" style="margin-top: 30px;">
+                    <div class="col">
+                        <strong>From:</strong><br>
+                        M.Dharma M,SC,CGT.<br>
+                        Proprietor,<br>
+                        DM Security Manpower Services.
+                    </div>
+                    <div class="col text-right">
+                        <strong>Date:</strong> <span class="d-date">February 1, 2026</span>
+                    </div>
+                </div>
+
+                <div style="margin: 30px 0;">
+                    <strong>To:</strong><br>
+                    <span class="d-name">M. Abilan</span>,<br>
+                    <div class="d-address" style="white-space: pre-line;">Kadupatti, vikkiramangalam,
+                        Madurai-625207.</div>
+                </div>
+
+                <div class="content-body">
+                    <p><strong>Dear <span class="d-name">M. Abilan</span>,</strong></p>
+                    <p>
+                        We are pleased to offer you the position of <strong class="d-position">Manager</strong> at DM
+                        Security and Man Power Services with a monthly salary of <strong
+                            class="d-salary">₹15,000</strong>. This offer is subject to your acceptance and submission
+                        of required documents. Kindly confirm your acceptance of this offer by signing below.
+                    </p>
+                    <p>We look forward to having you with us.</p>
+                </div>
+
+                <div class="signature-row">
+                    <div class="sign-box">
+                        <strong>Sincerely,</strong>
+                        <div class="sign-line">
+                            M.Dharma M,SC,CGT.<br>
+                            Proprietor
+                        </div>
+                    </div>
+                    <div class="sign-box">
+                        <br>
+                        <div class="sign-line">
+                            Candidate Signature
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer">
+                    📞 9043448090 | ✉️ dmmanpowerservices001@gmail.com | 🌐 www.dmsecurity.com
+                </div>
+            </div>
+
+            <!-- PAGE 2: TERMS AND CONDITIONS -->
+            <div class="page" id="page2">
+                <div class="logo-container-wrapper">
+                    <!-- No Logo Here -->
+                </div>
+                <div class="header-text">
+                    <div class="company-title" style="font-size: 18px;">DM Security and Man Power Services</div>
+                </div>
+
+                <div class="doc-title">TERMS & CONDITIONS AGREEMENT</div>
+
+                <div
+                    style="background: #f9f9f9; padding: 10px; border: 1px solid #eee; margin-bottom: 15px; font-size: 13px;">
+                    <div class="row" style="margin: 0 0 5px 0;">
+                        <div class="col"><strong>Name:</strong> <span class="d-name">M. Abilan</span></div>
+                        <div class="col text-right"><strong>Joining Date:</strong> <span
+                                class="d-joindate">01/02/2026</span></div>
+                    </div>
+                    <div class="row" style="margin: 0;">
+                        <div class="col"><strong>Designation:</strong> <span class="d-position">Manager</span></div>
+                        <div class="col text-right"><strong>Salary:</strong> <span class="d-salary">₹15,000</span></div>
+                    </div>
+                </div>
+
+                <div class="content-body">
+
+                    <div class="term-section">
+                        <div class="term-title">1. Role & Responsibilities</div>
+                        <ul class="terms">
+                            <li>Responsible for duty allocation for Supervisors, ASO & Security Personnel.</li>
+                            <li>Client coordination, relationship management, and contract acquisition.</li>
+                            <li>Recruitment, deployment, and workforce supervision of security personnel.</li>
+                            <li>Attendance monitoring, record maintenance, and salary coordination.</li>
+                            <li>Arranging immediate replacements during staff absence to ensure uninterrupted service.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="term-section">
+                        <div class="term-title">2. Duty & Operational Control (Summary)</div>
+                        <ul class="terms">
+                            <li>All duty assignments must be approved and recorded by the Manager.</li>
+                            <li>Service interruption at client locations is strictly prohibited.</li>
+                            <li>The Manager is accountable for service quality and operational discipline.</li>
+                        </ul>
+                    </div>
+
+                    <div class="term-section">
+                        <div class="term-title">3. Office Discipline & Attendance</div>
+                        <ul class="terms">
+                            <li>The Manager must report to office on time and mark daily punch-in/out.</li>
+                            <li>Professional conduct must be maintained at all times.</li>
+                        </ul>
+                    </div>
+
+                    <div class="term-section">
+                        <div class="term-title">4. Dress Code & Confidentiality</div>
+                        <ul class="terms">
+                            <li>Formal shirt, trousers, and shoes compulsory. Clean shave mandatory.</li>
+                            <li>All client contracts and company data are strictly confidential.</li>
+                            <li>Breach of confidentiality may result in immediate termination.</li>
+                        </ul>
+                    </div>
+
+                    <div class="term-section">
+                        <div class="term-title">5. Leave & Termination</div>
+                        <ul class="terms">
+                            <li>Planned leave must be informed 7 days in advance.</li>
+                            <li>30 days written notice required before resignation.</li>
+                            <li>The Company reserves the right to terminate for misconduct, negligence, or policy
+                                violation.</li>
+                        </ul>
+                    </div>
+
+                    <div
+                        style="border: 1px dashed #999; padding: 8px; margin-top: 10px; font-style: italic; font-size: 12px;">
+                        <strong>Declaration:</strong> I hereby confirm that I have read and understood the above terms
+                        and agree to comply with all company policies and responsibilities.
+                    </div>
+
+                    <div class="signature-row" style="margin-top: 25px;">
+                        <div class="sign-box">
+                            <div class="sign-line">Manager Signature</div>
+                        </div>
+                        <div class="sign-box">
+                            <div class="sign-line">Employer Signature</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="footer" style="margin-top: auto;">
+                    DM Security and Man Power Services
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function updateContent() {
+            const date = document.getElementById('inDate').value;
+            const name = document.getElementById('inName').value;
+            const address = document.getElementById('inAddress').value;
+            const position = document.getElementById('inPosition').value;
+            const salary = document.getElementById('inSalary').value;
+            const joinDate = document.getElementById('inJoinDate').value;
+
+            document.querySelectorAll('.d-date').forEach(e => e.innerText = date);
+            document.querySelectorAll('.d-name').forEach(e => e.innerText = name);
+            document.querySelectorAll('.d-address').forEach(e => e.innerText = address);
+            document.querySelectorAll('.d-position').forEach(e => e.innerText = position);
+            document.querySelectorAll('.d-salary').forEach(e => e.innerText = salary);
+            document.querySelectorAll('.d-joindate').forEach(e => e.innerText = joinDate);
+        }
+
+        function setTemplate(className, btn) {
+            document.getElementById('document-content').className = className;
+            document.querySelectorAll('.template-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // Logo Upload Handling - Instantly update the logo from file
+        document.getElementById('logoInput').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (evt) {
+                    document.getElementById('previewLogo').src = evt.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function downloadPDF() {
+            const element = document.getElementById('document-content');
+            const opt = {
+                margin: 0,
+                filename: 'Offer_Letter_DM_Security.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+
+</body>
+
+</html>
